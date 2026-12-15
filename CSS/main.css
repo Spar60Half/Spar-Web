@@ -1,9 +1,15 @@
 body {
   margin: 0;
-  background-color: rgb(227, 255, 144);
+  background-color: #ffff69;
   overflow-x: hidden;
 }
-
+@font-face {
+  font-family: "Fuente avaricia";
+  src: url("../Fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 .viewport {
   position: fixed;
   inset: 0;
@@ -11,33 +17,30 @@ body {
   pointer-events: none;
   opacity: 0.25;
 }
-
 .grid {
   display: grid;
-  grid-template-columns: repeat(10, 200px);
-  grid-auto-rows: 200px;
   gap: 10px;
-
   width: max-content;
   height: max-content;
-
-  animation: move 1s linear infinite;
+  animation: move 40s linear infinite;
+  will-change: transform;
 }
 
 .grid img {
-  width: 200px;
-  height: 200px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 @keyframes move {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-10%);
-  }
+  from { transform: translateX(0); }
+  to   { transform: translateX(var(--loop-distance, -50%)); }
 }
 
 .c {
@@ -45,7 +48,7 @@ body {
   z-index: 2;
 
   width: 1000px;
-  min-height: 300vh;
+  min-height: 401vh;
 
   margin: auto;
   background: rgba(0, 0, 0, 0.164);
@@ -54,26 +57,53 @@ body {
 
 
 h1 {
-  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+  font-family: "Fuente avaricia", monospace;
   color: white;
+  text-shadow:
+    -1px -1px 0 #00bf2d,
+     1px -1px 0 #00bf2d,
+    -1px  1px 0 #00bf2d,
+     1px  1px 0 #00bf2d;
+  font-size: x-large;
+  animation: move1 2s ease-in-out infinite;
+}
+
+@keyframes move1 {
+  0% { transform: translateY(0%); }
+  50%   { transform: translateY(100%); }
+  100%   { transform: translateY(0%); }
 }
 
 .img {
     position: absolute;
     top: 0px;
     left: -30px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
-
+.icm1 {
+    position: absolute;
+    top: 1550px;
+    left: 30px;
+    height: 100px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
 .img1 {
     position: absolute;
     top: 540px;
     left: -30px;
-}
-
-.img2 {
-    position: absolute;
-    top: 1250px;
-    left: 750px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 .playermusic{
@@ -96,13 +126,13 @@ h1 {
     position:absolute;
     top: 1390px;
     left: 10px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
-.heada{
-    position: absolute;
-    top: -40px;
-    left: 850px;
-}
 
 .TEXT2 {
     position:absolute;
@@ -131,40 +161,91 @@ h1 {
     font-size: x-large;
 }
 
-.mp3 {
-    position: absolute;
-    top:930px;
-    left:0px;
-}
+
 
 .youtube1 {
     position: absolute;
     top:1200px;
     left:0px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 }
 
 .youtubelink {
     position: absolute;
-    top:1260px;
+    top:1270px;
     left:100px;
-    color: rgb(113, 113, 187);
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: xx-large;
+    font-family: "Fuente avaricia", monospace;
+    color: white;
+    text-shadow:
+        -1px -1px 0 #bb0000,
+        1px -1px 0 #bb0000,
+        -1px  1px 0 #bb0000,
+        1px  1px 0 #bb0000;
+    font-size: large;
+}
+
+.youtubelink:hover {
+    color: rgb(232, 232, 232);
+}
+.icmlink {
+    position: absolute;
+    top:1600px;
+    left:145px;
+    font-family: "Fuente avaricia", monospace;
+    color: white;
+    text-shadow:
+        -1px -1px 0 #1c006f,
+        1px -1px 0 #1c006f,
+        -1px  1px 0 #1c006f,
+        1px  1px 0 #1c006f;
+    font-size: large;
+}
+
+.icmlink:hover {
+    color: rgb(232, 232, 232);
 }
 
 .ITCH {
-    position: relative;
-    top:1190px;
-    left:-20px;
-}
+    position: absolute;
+    top:1288px;
+    left: 0px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
 
+}
+.mp3 {
+    position: absolute;
+    top:930px;
+    left:0px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
 .itchlink {
     position: absolute;
-    top:1360px;
+    top:1370px;
     left:100px;
-    color: rgb(113, 113, 187);
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: xx-large;
+    font-family: "Fuente avaricia", monospace;
+    color: white;
+    text-shadow:
+        -1px -1px 0 #f14646,
+        1px -1px 0 #f14646,
+        -1px  1px 0 #f14646,
+        1px  1px 0 #f14646;
+    font-size: large;
+}
+
+.itchlink:hover {
+    color: rgb(232, 232, 232);
 }
 
 .picture1 {
@@ -172,50 +253,152 @@ h1 {
     top: 230px;
     left: 270px;
     width: 450px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
 
 }
 
 .gmail {
     position: absolute;
-    top:1430px;
+    top:1460px;
     left:130px;
-    color: rgb(50, 50, 147);
-    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
-    font-size: xx-large;
+    font-family: "Fuente avaricia", monospace;
+    color: white;
+    text-shadow:
+        -1px -1px 0 #5d00ff,
+        1px -1px 0 #5d00ff,
+        -1px  1px 0 #5d00ff,
+        1px  1px 0 #5d00ff;
+    font-size: large;
 }
-
+.gmail:hover {
+    color: rgb(232, 232, 232);
+}
 .icm {
     position: absolute;
-    top: 1780px;
+    top: 2600px;
     left: 50%;
     transform: translateX(-50%);
     width: 320px;
+    user-select: none;
+    -webkit-user-drag: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.Video {
+    position: absolute;
+    top: 1780px;
+    left: 23%;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.Video1 {
+    position: absolute;
+    top: 2160px;
+    left: 23%;
+}
+
+
+.icm:hover {
+    filter: invert(5%);
 }
 
 .copyright {
     position: absolute;
-    top: 2190px;
+    top: 2930px;
     width: 100%;
     text-align: center;
     color: rgb(255, 255, 255);
+
 }
 
-.spar {
-    position: absolute;
-    top: 1550px;
-    left: 50px;
-    color: rgb(61, 112, 157);
-    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
 .RT {
     position: absolute;
     top: 1150px;
     left: 700px;
     color: rgb(15, 43, 119);
 }
-#gamecanvas {
+
+.fadein {
+    position: fixed;
+    inset: 0;
+    background-color: #000000;
+    z-index: 9999;
+    pointer-events: none;
+    animation: f1 4.0s ease-out forwards;
+}
+
+@keyframes f1 {
+    0% {
+    opacity: 1;
+    }
+    100% {
+    opacity: 0;
+    visibility: hidden;
+    }
+}
+
+.opf {
+    position: fixed;
+    inset: 0;
+    background-color: var(--color-flash, transparent);
+    opacity: var(--opacidad-flash, 0);
+    pointer-events: none;
+    transition: background-color 0.25s ease, opacity 0.15s ease-out;
+}
+
+
+.opf.a {
+    animation: f2 0.3s ease-out forwards;
+}
+
+@keyframes f2 {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+audio::-webkit-media-controls-panel {
+    background-color: #ffdd00;
+}
+audio::-webkit-media-controls-play-button {
+    background-color: #ffcc00;
+    border-radius: 40%;
+}
+
+.TEXT5 {
     position: absolute;
-    background-color: black;
-    top: 1190px;
-    left : 800px;
+    top: 1720px;
+    width: 100%;
+    text-align: center;
+    color: rgb(247, 255, 216);
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: large;
+}
+.TEXT6 {
+    position: absolute;
+    top: 2100px;
+    width: 100%;
+    text-align: center;
+    color: rgb(247, 255, 216);
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-size: large;
+}
+
+.TEXT7 {
+    position: absolute;
+    top: 0px;
+    width: 100%;
+    text-align: center;
+    font-family: "Fuente avaricia", monospace;
+    color: white;
+    text-shadow:
+        -1px -1px 0 #5d00ff,
+        1px -1px 0 #5d00ff,
+        -1px  1px 0 #5d00ff,
+        1px  1px 0 #5d00ff;
+    font-size:xx-small;
+
 }

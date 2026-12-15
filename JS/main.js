@@ -1,158 +1,276 @@
-const canvas = document.getElementById('gamecanvas');
-const ctx = canvas.getContext('2d');
-
-canvas.width = 160;
-canvas.height = 120;
-canvas.tabIndex = 0;
-canvas.style.outline = 'none';
-
-const map = [
-    [1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,1,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,1,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,1,0,0,1],
-    [1,0,0,0,0,0,1,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,1,1,1]
-];
-
-let player = {
-    x: 5.5,
-    y: 5.5,
-    angle: 0,
-    speed: 0.1
-};
-
-const keys = {};
-let canvasFocused = false;
-
-window.addEventListener('keydown', function(e) {
-    const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    if (arrowKeys.includes(e.key)) {
-        e.preventDefault();
-    }
-});
-
-// Solo procesar teclas si el canvas tiene foco
-window.addEventListener('keydown', (e) => {
-    const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    if (arrowKeys.includes(e.key)) {
-        if (canvasFocused) {
-            keys[e.key] = true;
-        }
-    }
-});
-
-window.addEventListener('keyup', (e) => {
-    const arrowKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
-    if (arrowKeys.includes(e.key)) {
-        keys[e.key] = false;
-    }
-});
-
-canvas.addEventListener('click', () => {
-    canvas.focus();
-    canvasFocused = true;
-    canvas.style.border = '2px solid #ff6a00';
-});
-
-canvas.addEventListener('blur', () => {
-    canvasFocused = false;
-    for (let key in keys) {
-        keys[key] = false;
-    }
-    canvas.style.border = 'none';
-});
-
-canvas.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
-    canvas.focus();
-});
-
-function move() {
-    if (!canvasFocused) return;
-    if (keys['ArrowLeft']) player.angle -= 0.05;
-    if (keys['ArrowRight']) player.angle += 0.05;
-    
-    let moveX = 0, moveY = 0;
-    if (keys['ArrowUp']) {
-        moveX += Math.cos(player.angle);
-        moveY += Math.sin(player.angle);
-    }
-    if (keys['ArrowDown']) {
-        moveX -= Math.cos(player.angle);
-        moveY -= Math.sin(player.angle);
-    }
-    
-    if (moveX !== 0 || moveY !== 0) {
-        const len = Math.hypot(moveX, moveY);
-        moveX /= len;
-        moveY /= len;
-    }
-    
-    const newX = player.x + moveX * player.speed;
-    const newY = player.y + moveY * player.speed;
-    
-    if (map[Math.floor(newY)]?.[Math.floor(newX)] === 0) {
-        player.x = newX;
-        player.y = newY;
-    }
+function buildCarousel() {
+  const grid = document.getElementById('grid');
+  if (!grid) return;
+  grid.style.imageRendering = 'pixelated';
+  
+  const imgSrc = 'Images/SparFace.gif';
+  const viewportW = window.innerWidth;
+  const viewportH = window.innerHeight;
+  const isMobile = viewportW <= 768;
+  const cellSize = isMobile ? 80 : 120;
+  const gap = isMobile ? 6 : 10;
+  const cols = Math.ceil(viewportW / (cellSize + gap)) + 1;
+  const rows = Math.ceil(viewportH / (cellSize + gap)) + 1;
+  const totalCols = cols * 2;
+  const total = totalCols * rows;
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${totalCols}, ${cellSize}px)`;
+  grid.style.gridAutoRows = `${cellSize}px`;
+  for (let i = 0; i < total; i++) {
+    const img = document.createElement('img');
+    img.src = imgSrc;
+    img.alt = '';
+    grid.appendChild(img);
+  }
+  const halfWidth = (totalCols / 2) * (cellSize + gap);
+  grid.style.setProperty('--loop-distance', `-${halfWidth}px`);
+  grid.style.animation = 'none';
+  void grid.offsetWidth;
+  grid.style.animation = '';
 }
 
-function getDistance(angle) {
-    let dist = 0;
-    let x = player.x;
-    let y = player.y;
-    
-    while (dist < 15) {
-        x += Math.cos(angle) * 0.1;
-        y += Math.sin(angle) * 0.1;
-        dist += 0.1;
-        
-        if (map[Math.floor(y)]?.[Math.floor(x)] === 1) {
-            return dist;
-        }
-    }
-    return 15;
-}
 
-function render() {
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    for (let col = 0; col < canvas.width; col++) {
-        const angle = player.angle - 0.5 + (col / canvas.width);
-        const distance = getDistance(angle);
-        const correctedDist = distance * Math.cos(angle - player.angle);
-        const wallHeight = Math.min(500, canvas.height / (correctedDist + 0.1));
-        const yStart = (canvas.height - wallHeight) / 2;
-        const brightness = Math.min(255, Math.floor(300 / (correctedDist + 0.2)));
-        ctx.fillStyle = `rgb(${brightness}, ${brightness * 0.7}, ${brightness * 0.4})`;
-        ctx.fillRect(col, yStart, 1, wallHeight);
-    }
-    
-    if (!canvasFocused) {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-        ctx.fillRect(0, 0, canvas.width, 20);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '8px monospace';
-        ctx.fillText('CLICK PARA JUGAR', 5, 12);
-    } else {
-        ctx.fillStyle = 'rgba(226, 226, 226, 0.3)';
-        ctx.fillRect(0, 0, canvas.width, 20);
-        ctx.fillStyle = '#f6ff00';
-        ctx.font = '8px monospace';
-        ctx.fillText('LISTO!', 5, 12);
-    }
-}
+document.addEventListener('DOMContentLoaded', () => {
+  buildCarousel();
 
-function gameLoop() {
-    move();
-    render();
-    requestAnimationFrame(gameLoop);
-}
+  const boton = document.getElementById('icmlink');
+  const boton1 = document.getElementById('youtubelink');
+  const boton2 = document.getElementById('itchlink')
+  const gmail = document.getElementById("gmail")
+  const sonido = document.getElementById('select');
+  const sonido1 = document.getElementById('button');
+  const Icm = document.getElementById('icm')
+  const box = document.getElementById('opf')
+  const playermusic = document.getElementById('playermusic')
+  let colora = null;
+  let opacitya = '0';
+  if (boton && sonido) {
+    boton.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (boton && sonido1) {
+    boton.addEventListener('click', () => {
+      sonido1.currentTime = 0;
+      sonido1.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido1.playbackRate = Math.random() * (max - min) + min;
+      sonido1.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (boton1 && sonido) {
+    boton1.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton1.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton1.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (boton1 && sonido1) {
+    boton1.addEventListener('click', () => {
+      sonido1.currentTime = 0;
+      sonido1.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido1.playbackRate = Math.random() * (max - min) + min;
+      sonido1.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton1.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton1.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (boton2 && sonido) {
+    boton2.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton2.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton2.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (boton2 && sonido1) {
+    boton2.addEventListener('click', () => {
+      sonido1.currentTime = 0;
+      sonido1.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido1.playbackRate = Math.random() * (max - min) + min;
+      sonido1.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = boton2.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = boton2.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (gmail && sonido) {
+    gmail.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = gmail.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = gmail.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (Icm && sonido) {
+    Icm.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = Icm.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = Icm.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
+  }
+  if (playermusic && sonido) {
+    playermusic.addEventListener('mouseenter', () => {
+      sonido.currentTime = 0;
+      sonido.preservesPitch = false;
+      const min = 0.8;
+      const max = 1.2;
+      sonido.playbackRate = Math.random() * (max - min) + min;
+      sonido.play().catch(error => {
+        console.log("El navegador bloqueó el sonido hasta que hagas clic en la página.");
+      });
+      const nuevoColor = playermusic.getAttribute('data-color') || '#ffffff';
+      const nuevaOpacidad = playermusic.getAttribute('data-opacity') || '0.8';
+      if (nuevoColor === colora && nuevaOpacidad === opacitya) {
+        return;
+      }
+      if (nuevoColor !== colora) {
+        opf.style.setProperty('--color-flash', nuevoColor);
+        colora = nuevoColor;
+      }
+      if (nuevaOpacidad !== opacitya) {
+        opf.style.setProperty('--opacidad-flash', nuevaOpacidad);
+        opacitya = nuevaOpacidad;
+      }
+    });
 
-gameLoop();
+  }
+});
+
+
+window.addEventListener('resize', buildCarousel);
